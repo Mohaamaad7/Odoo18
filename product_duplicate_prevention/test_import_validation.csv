@@ -1,0 +1,13 @@
+name,default_code
+Test Product 1 - Empty Code,
+Test Product 2 - Spaces Only,   
+Test Product 3 - Invalid Chars,ABC-123
+Test Product 4 - With Space,123 456
+Test Product 5 - Valid Format,111-222-333
+Test Product 6 - Valid Format 2,444-555-666
+Test Product 7 - Duplicate of Row 5,111-222-333
+Test Product 8 - Another Valid,777-888-999
+Test Product 9 - Underscore Invalid,REF_123
+Test Product 10 - Dot Invalid,123.456
+Test Product 11 - Valid Single Number,999
+Test Product 12 - Valid Hyphens Only,1-2-3-4-5

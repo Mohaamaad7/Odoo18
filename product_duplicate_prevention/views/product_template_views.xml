@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Product Template Form View - Add Duplicate Check Information -->
+        <record id="product_template_form_view_inherit_duplicate_check" model="ir.ui.view">
+            <field name="name">product.template.form.inherit.duplicate.check</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add warning message area at the top if name might be duplicate -->
+                <xpath expr="//sheet" position="before">
+                    <div class="alert alert-success" role="alert" 
+                         invisible="not name"
+                         groups="product_duplicate_prevention.group_product_duplicate_manager">
+                        <i class="fa fa-check-circle" title="Active"/> 
+                        <strong>Duplicate Prevention Active:</strong> 
+                        Product name and internal references are being validated for duplicates.
+                    </div>
+                </xpath>
+                
+                <!-- Add smart button for duplicate checking -->
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="%(product_duplicate_prevention.action_product_duplicate_audit_wizard)d" 
+                            type="action" 
+                            class="oe_stat_button" 
+                            icon="fa-search"
+                            groups="product_duplicate_prevention.group_product_duplicate_manager">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_text">Check</span>
+                            <span class="o_stat_text">Duplicates</span>
+                        </div>
+                    </button>
+                </xpath>
+                
+            </field>
+        </record>
+        
+        <!-- Product Template List View - Add visual indicators -->
+        <record id="product_template_list_view_inherit_duplicate_check" model="ir.ui.view">
+            <field name="name">product.template.list.inherit.duplicate.check</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_tree_view"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add decoration for easy identification -->
+                <list position="attributes">
+                    <attribute name="decoration-warning">not name or name == ''</attribute>
+                </list>
+                
+            </field>
+        </record>
+        
+    </data>
+</odoo>

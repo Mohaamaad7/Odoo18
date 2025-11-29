@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Security Groups -->
+        
+        <!-- Manager Group: Full access to all duplicate prevention features -->
+        <record id="group_product_duplicate_manager" model="res.groups">
+            <field name="name">Product Duplicate Prevention Manager</field>
+            <field name="category_id" ref="base.module_category_inventory_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('stock.group_stock_manager'))]"/>
+            <field name="comment">Full access to duplicate prevention settings, audits, and import validation. Can modify system configuration.</field>
+        </record>
+        
+        <!-- User Group: Limited access for running audits and imports -->
+        <record id="group_product_duplicate_user" model="res.groups">
+            <field name="name">Product Duplicate Prevention User</field>
+            <field name="category_id" ref="base.module_category_inventory_inventory"/>
+            <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+            <field name="comment">Can run audits and use import validation, but cannot modify system settings.</field>
+        </record>
+        
+        <!-- Record Rules -->
+        
+        <!-- Audit Reports: Users can only see their own audits or audits in their company -->
+        <record id="product_duplicate_audit_rule_multi_company" model="ir.rule">
+            <field name="name">Product Duplicate Audit Multi-Company</field>
+            <field name="model_id" ref="model_product_duplicate_audit"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_product_duplicate_user'))]"/>
+        </record>
+        
+        <!-- Managers can see all audits -->
+        <record id="product_duplicate_audit_rule_manager" model="ir.rule">
+            <field name="name">Product Duplicate Audit Manager Access</field>
+            <field name="model_id" ref="model_product_duplicate_audit"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_product_duplicate_manager'))]"/>
+        </record>
+        
+        <!-- Import Validation: Users can only see their own import sessions -->
+        <record id="product_import_validation_wizard_rule" model="ir.rule">
+            <field name="name">Product Import Validation User Access</field>
+            <field name="model_id" ref="model_product_import_validation_wizard"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_product_duplicate_user'))]"/>
+        </record>
+        
+        <!-- System Settings: Only managers can modify -->
+        <record id="res_config_settings_rule" model="ir.rule">
+            <field name="name">Product Duplicate Config Manager Only</field>
+            <field name="model_id" ref="base.model_res_config_settings"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_product_duplicate_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        
+    </data>
+</odoo>

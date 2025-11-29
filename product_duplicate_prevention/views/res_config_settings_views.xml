@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        <!-- Settings View for Product Duplicate Prevention -->
+        <record id="res_config_settings_view_form_inherit" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.product.duplicate.prevention</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <!-- Add settings as a new block at the end -->
+                <xpath expr="//form" position="inside">
+                    <app settings="false" string="Product Duplicate Prevention" name="product_duplicate_prevention">
+                        <block title="Product Duplicate Prevention" name="product_duplicate_prevention_settings">
+                            
+                            <!-- Enable/Disable Feature -->
+                            <setting id="product_duplicate_prevention_enabled_setting" 
+                                     help="Master switch to enable or disable duplicate prevention">
+                                <field name="product_duplicate_prevention_enabled"/>
+                                <label for="product_duplicate_prevention_enabled"/>
+                            </setting>
+                            
+                            <!-- Product Name Duplicate Check -->
+                            <setting id="product_duplicate_prevention_name_mode_setting"
+                                     invisible="product_duplicate_prevention_enabled == False"
+                                     help="Control how duplicate product names are handled">
+                                <label for="product_duplicate_prevention_name_mode" string="Product Name Duplicate Check"/>
+                                <field name="product_duplicate_prevention_name_mode" class="o_light_label" widget="radio"/>
+                            </setting>
+                            
+                            <!-- Internal Reference Duplicate Check -->
+                            <setting id="product_duplicate_prevention_code_mode_setting"
+                                     invisible="product_duplicate_prevention_enabled == False"
+                                     help="Control how duplicate internal references are handled">
+                                <label for="product_duplicate_prevention_code_mode" string="Internal Reference Duplicate Check"/>
+                                <field name="product_duplicate_prevention_code_mode" class="o_light_label" widget="radio"/>
+                            </setting>
+                            
+                            <!-- Duplicate Check Scope -->
+                            <setting id="product_duplicate_prevention_scope_setting"
+                                     invisible="product_duplicate_prevention_enabled == False"
+                                     help="Define scope: Global (all companies) or Per Company">
+                                <label for="product_duplicate_prevention_scope" string="Duplicate Check Scope"/>
+                                <field name="product_duplicate_prevention_scope" class="o_light_label" widget="radio"/>
+                            </setting>
+                            
+                            <!-- Check Variant Names -->
+                            <setting id="product_duplicate_prevention_check_variants_setting"
+                                     invisible="product_duplicate_prevention_enabled == False"
+                                     help="Also check product variant display names for duplicates">
+                                <field name="product_duplicate_prevention_check_variants"/>
+                                <label for="product_duplicate_prevention_check_variants"/>
+                            </setting>
+                            
+                        </block>
+                    </app>
+                </xpath>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

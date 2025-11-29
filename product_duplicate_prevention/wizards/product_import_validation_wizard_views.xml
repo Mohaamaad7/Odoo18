@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Validation Line List View -->
+        <record id="product_import_validation_line_view_list" model="ir.ui.view">
+            <field name="name">product.import.validation.line.list</field>
+            <field name="model">product.import.validation.line</field>
+            <field name="arch" type="xml">
+                <list decoration-success="status=='ok'"
+                      decoration-warning="status=='duplicate_in_file'"
+                      decoration-info="status=='duplicate_in_db'"
+                      decoration-danger="status=='error'">
+                    <field name="row_number"/>
+                    <field name="icon"/>
+                    <field name="name"/>
+                    <field name="default_code"/>
+                    <field name="status" widget="badge"/>
+                    <field name="duplicate_type" optional="hide"/>
+                    <field name="duplicate_details" optional="hide"/>
+                    <field name="error_message"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Product Import Validation Wizard Form View -->
+        <record id="product_import_validation_wizard_form_view" model="ir.ui.view">
+            <field name="name">product.import.validation.wizard.form</field>
+            <field name="model">product.import.validation.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Import Validation Wizard">
+                    <header>
+                        <button name="action_validate_file" type="object" string="Validate File" 
+                                class="oe_highlight" icon="fa-check-circle"
+                                invisible="state != 'upload'"/>
+                        <button name="action_revalidate" type="object" string="Re-Validate" 
+                                icon="fa-refresh"
+                                invisible="state == 'upload'"/>
+                        <button name="action_create_products" type="object" string="Create Products" 
+                                class="oe_highlight" icon="fa-plus-circle"
+                                invisible="state != 'validated' or valid_rows == 0"/>
+                        <button name="action_proceed_with_standard_import" type="object" 
+                                string="Use Standard Import" 
+                                class="btn-secondary" icon="fa-upload"
+                                invisible="state != 'validated'"/>
+                        <button name="action_export_problematic_rows" type="object" 
+                                string="Export Issues" 
+                                class="btn-secondary" icon="fa-download"
+                                invisible="state == 'upload'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="upload,validated,ready"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Import Name"/>
+                            </h1>
+                        </div>
+                        
+                        <!-- File Upload Section -->
+                        <group string="File Upload" invisible="state != 'upload'">
+                            <group>
+                                <field name="import_file" filename="filename" widget="binary"/>
+                                <field name="filename" invisible="1"/>
+                                <field name="file_type" readonly="1"/>
+                                <field name="import_type" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="name_column" placeholder="Auto-detect from file"/>
+                                <field name="code_column" placeholder="Auto-detect from file"/>
+                            </group>
+                        </group>
+                        
+                        <!-- Validation Summary -->
+                        <group string="Validation Results" invisible="state == 'upload'">
+                            <group>
+                                <field name="validation_date" readonly="1"/>
+                                <field name="total_rows" readonly="1"/>
+                                <field name="valid_rows" readonly="1" class="text-success" widget="integer"/>
+                            </group>
+                            <group>
+                                <field name="duplicate_in_file_rows" readonly="1" class="text-warning" widget="integer"/>
+                                <field name="duplicate_in_db_rows" readonly="1" class="text-info" widget="integer"/>
+                                <field name="error_rows" readonly="1" class="text-danger" widget="integer"/>
+                            </group>
+                        </group>
+                        
+                        <!-- Summary Alerts -->
+                        <div invisible="state == 'upload'">
+                            <div class="alert alert-success" role="alert" invisible="valid_rows == 0">
+                                <i class="fa fa-check-circle" title="Success"/> 
+                                <strong><field name="valid_rows"/> rows are valid</strong> and ready to import.
+                            </div>
+                            <div class="alert alert-warning" role="alert" invisible="duplicate_in_file_rows == 0">
+                                <i class="fa fa-exclamation-triangle" title="Warning"/> 
+                                <strong><field name="duplicate_in_file_rows"/> duplicate rows</strong> found within the file.
+                            </div>
+                            <div class="alert alert-info" role="alert" invisible="duplicate_in_db_rows == 0">
+                                <i class="fa fa-info-circle" title="Information"/> 
+                                <strong><field name="duplicate_in_db_rows"/> rows</strong> duplicate existing database records.
+                            </div>
+                            <div class="alert alert-danger" role="alert" invisible="error_rows == 0">
+                                <i class="fa fa-times-circle" title="Error"/> 
+                                <strong><field name="error_rows"/> rows have errors</strong> that must be fixed.
+                            </div>
+                        </div>
+                        
+                        <!-- Import Options -->
+                        <group string="Import Options" invisible="state != 'validated'">
+                            <field name="skip_duplicates"/>
+                            <field name="update_existing"/>
+                        </group>
+                        
+                        <!-- Validation Details -->
+                        <notebook invisible="state == 'upload'">
+                            <page string="All Rows" name="all_rows">
+                                <field name="line_ids" nolabel="1"/>
+                            </page>
+                            <page string="Valid Rows" name="valid" invisible="valid_rows == 0">
+                                <button name="action_view_valid_rows" type="object" 
+                                        string="View All Valid Rows" class="btn-link" icon="fa-list"/>
+                            </page>
+                            <page string="Issues" name="issues" invisible="duplicate_in_file_rows == 0 and duplicate_in_db_rows == 0 and error_rows == 0">
+                                <button name="action_view_problematic_rows" type="object" 
+                                        string="View All Problematic Rows" class="btn-link" icon="fa-list"/>
+                            </page>
+                        </notebook>
+                        
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Validation Line Form View -->
+        <record id="product_import_validation_line_form_view" model="ir.ui.view">
+            <field name="name">product.import.validation.line.form</field>
+            <field name="model">product.import.validation.line</field>
+            <field name="arch" type="xml">
+                <form string="Import Row">
+                    <header>
+                        <field name="status" widget="statusbar" statusbar_visible="ok,duplicate_in_file,duplicate_in_db,error"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>Row #<field name="row_number" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="default_code"/>
+                            </group>
+                            <group>
+                                <field name="status_display" readonly="1"/>
+                                <field name="duplicate_type" readonly="1" invisible="not duplicate_type"/>
+                                <field name="duplicate_value" readonly="1" invisible="not duplicate_value"/>
+                            </group>
+                        </group>
+                        <group string="Issue Details" invisible="not duplicate_details and not error_message">
+                            <field name="duplicate_details" nolabel="1" invisible="not duplicate_details"/>
+                            <field name="error_message" widget="text" nolabel="1" invisible="not error_message"/>
+                        </group>
+                        <footer>
+                            <button string="View Duplicate in DB" name="action_view_duplicate_product" 
+                                    type="object" class="btn-primary"
+                                    invisible="status != 'duplicate_in_db'"/>
+                            <button string="Close" special="cancel" class="btn-secondary"/>
+                        </footer>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Action -->
+        <record id="action_product_import_validation_wizard" model="ir.actions.act_window">
+            <field name="name">Import Validation</field>
+            <field name="res_model">product.import.validation.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Import Validation Wizard
+                </p>
+                <p>
+                    Validate CSV or Excel files before importing products.
+                    Detects duplicates within the file and in the database.
+                </p>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

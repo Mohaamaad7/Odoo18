@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Product Duplicate Audit Form View -->
+        <record id="product_duplicate_audit_form_view" model="ir.ui.view">
+            <field name="name">product.duplicate.audit.form</field>
+            <field name="model">product.duplicate.audit</field>
+            <field name="arch" type="xml">
+                <form string="Duplicate Audit Report">
+                    <header>
+                        <button name="action_run_audit" type="object" string="Run Audit" 
+                                class="oe_highlight" icon="fa-play"
+                                invisible="line_ids"/>
+                        <button name="action_refresh_audit" type="object" string="Refresh" 
+                                icon="fa-refresh"
+                                invisible="not line_ids"/>
+                        <button name="action_export_csv" type="object" string="Export CSV" 
+                                class="btn-secondary" icon="fa-download"
+                                invisible="not line_ids"/>
+                        <button name="action_view_all_duplicates" type="object" string="View All" 
+                                class="btn-secondary" icon="fa-list"
+                                invisible="not line_ids"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Audit Report Name"/>
+                            </h1>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="audit_date" readonly="1"/>
+                                <field name="total_products" readonly="1"/>
+                                <field name="total_variants" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="total_duplicates" readonly="1"/>
+                                <field name="duplicate_names_count" readonly="1"/>
+                                <field name="duplicate_codes_count" readonly="1"/>
+                                <field name="affected_products" readonly="1"/>
+                            </group>
+                        </group>
+                        
+                        <!-- Summary Statistics -->
+                        <group string="Summary" invisible="not line_ids">
+                            <div class="alert alert-info" role="alert" invisible="total_duplicates > 0">
+                                <i class="fa fa-check-circle" title="Success"/> 
+                                <strong>No Duplicates Found!</strong> All product names and internal references are unique.
+                            </div>
+                            <div class="alert alert-warning" role="alert" invisible="total_duplicates == 0">
+                                <i class="fa fa-exclamation-triangle" title="Warning"/> 
+                                <strong>Duplicates Detected!</strong> Found <field name="total_duplicates"/> duplicate issues affecting 
+                                <field name="affected_products"/> products.
+                            </div>
+                        </group>
+                        
+                        <!-- Filters -->
+                        <group string="Filters" invisible="not line_ids">
+                            <group>
+                                <field name="filter_field_type"/>
+                                <field name="min_duplicate_count"/>
+                            </group>
+                            <group>
+                                <button name="action_view_filtered_duplicates" type="object" 
+                                        string="Apply Filters" class="btn-primary" icon="fa-filter"/>
+                            </group>
+                        </group>
+                        
+                        <!-- Duplicate Items -->
+                        <notebook invisible="not line_ids">
+                            <page string="Duplicate Items" name="duplicates">
+                                <field name="line_ids" nolabel="1">
+                                    <list decoration-danger="severity=='high'" 
+                                          decoration-warning="severity=='medium'"
+                                          decoration-success="severity=='low'">
+                                        <field name="field_type"/>
+                                        <field name="field_value"/>
+                                        <field name="duplicate_count"/>
+                                        <field name="severity" widget="badge" 
+                                               decoration-danger="severity=='high'"
+                                               decoration-warning="severity=='medium'"
+                                               decoration-success="severity=='low'"/>
+                                        <field name="product_names"/>
+                                        <button name="action_view_products" type="object" 
+                                                string="View Products" icon="fa-eye" 
+                                                class="btn-link"/>
+                                        <button name="action_open_fix_wizard" type="object" 
+                                                string="Fix" icon="fa-wrench" 
+                                                class="btn-primary"/>
+                                        <button name="action_bulk_rename" type="object" 
+                                                string="Auto-Fix" icon="fa-magic" 
+                                                class="btn-secondary"
+                                                confirm="This will automatically rename duplicates. Continue?"/>
+                                        <button name="action_mark_resolved" type="object" 
+                                                string="Mark Resolved" icon="fa-check" 
+                                                class="btn-success"
+                                                confirm="Mark this duplicate as resolved?"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Recommendations" name="recommendations">
+                                <field name="line_ids" nolabel="1">
+                                    <list>
+                                        <field name="field_type"/>
+                                        <field name="field_value"/>
+                                        <field name="duplicate_count"/>
+                                        <field name="recommendation" widget="text"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                        
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Product Duplicate Audit List View -->
+        <record id="product_duplicate_audit_tree_view" model="ir.ui.view">
+            <field name="name">product.duplicate.audit.list</field>
+            <field name="model">product.duplicate.audit</field>
+            <field name="arch" type="xml">
+                <list string="Audit Reports">
+                    <field name="name"/>
+                    <field name="audit_date"/>
+                    <field name="total_duplicates"/>
+                    <field name="duplicate_names_count"/>
+                    <field name="duplicate_codes_count"/>
+                    <field name="affected_products"/>
+                    <button name="action_run_audit" type="object" string="Run" 
+                            icon="fa-play" class="btn-sm btn-primary"
+                            invisible="line_ids"/>
+                    <button name="action_export_csv" type="object" string="Export" 
+                            icon="fa-download" class="btn-sm btn-secondary"
+                            invisible="not line_ids"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Product Duplicate Audit Line Form View -->
+        <record id="product_duplicate_audit_line_form_view" model="ir.ui.view">
+            <field name="name">product.duplicate.audit.line.form</field>
+            <field name="model">product.duplicate.audit.line</field>
+            <field name="arch" type="xml">
+                <form string="Duplicate Item">
+                    <header>
+                        <button name="action_view_products" type="object" string="View Products" 
+                                class="btn-primary" icon="fa-eye"/>
+                        <button name="action_open_fix_wizard" type="object" string="Fix Duplicate" 
+                                class="oe_highlight" icon="fa-wrench"/>
+                        <button name="action_bulk_rename" type="object" string="Auto-Rename" 
+                                class="btn-secondary" icon="fa-magic"
+                                confirm="This will automatically rename duplicates. Continue?"/>
+                        <button name="action_mark_resolved" type="object" string="Mark Resolved" 
+                                class="btn-success" icon="fa-check"
+                                confirm="Mark as resolved and remove from audit?"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="field_value"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="field_type" widget="badge"/>
+                                <field name="normalized_value" readonly="1"/>
+                                <field name="duplicate_count"/>
+                                <field name="severity" widget="badge"
+                                       decoration-danger="severity=='high'"
+                                       decoration-warning="severity=='medium'"
+                                       decoration-success="severity=='low'"/>
+                            </group>
+                            <group>
+                                <field name="product_ids" readonly="1"/>
+                                <field name="audit_id" readonly="1"/>
+                            </group>
+                        </group>
+                        <group string="Affected Products">
+                            <field name="product_names" widget="text" nolabel="1"/>
+                        </group>
+                        <group string="Recommendation">
+                            <div class="alert alert-info" role="alert">
+                                <field name="recommendation" widget="text" nolabel="1"/>
+                            </div>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Product Duplicate Audit Line List View -->
+        <record id="product_duplicate_audit_line_tree_view" model="ir.ui.view">
+            <field name="name">product.duplicate.audit.line.list</field>
+            <field name="model">product.duplicate.audit.line</field>
+            <field name="arch" type="xml">
+                <list decoration-danger="severity=='high'" 
+                      decoration-warning="severity=='medium'"
+                      decoration-success="severity=='low'">
+                    <field name="field_type"/>
+                    <field name="field_value"/>
+                    <field name="duplicate_count"/>
+                    <field name="severity" widget="badge"
+                           decoration-danger="severity=='high'"
+                           decoration-warning="severity=='medium'"
+                           decoration-success="severity=='low'"/>
+                    <field name="product_names"/>
+                    <button name="action_view_products" type="object" 
+                            string="View" icon="fa-eye" class="btn-sm btn-link"/>
+                    <button name="action_open_fix_wizard" type="object" 
+                            string="Fix" icon="fa-wrench" class="btn-sm btn-primary"/>
+                </list>
+            </field>
+        </record>
+        
+        <!-- Actions -->
+        <record id="action_product_duplicate_audit_list" model="ir.actions.act_window">
+            <field name="name">Audit Reports</field>
+            <field name="res_model">product.duplicate.audit</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No audit reports yet
+                </p>
+                <p>
+                    Click "Run Audit" to scan for duplicate products.
+                </p>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

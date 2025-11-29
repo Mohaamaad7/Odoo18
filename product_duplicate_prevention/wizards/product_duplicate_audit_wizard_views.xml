@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Product Duplicate Audit Wizard Form View -->
+        <record id="product_duplicate_audit_wizard_form_view" model="ir.ui.view">
+            <field name="name">product.duplicate.audit.wizard.form</field>
+            <field name="model">product.duplicate.audit.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Run Duplicate Audit">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="Audit Report Name"/>
+                            </h1>
+                        </div>
+                        
+                        <!-- Quick Info -->
+                        <div class="alert alert-info" role="alert">
+                            <p><strong>This wizard will scan your product catalog for duplicates.</strong></p>
+                            <p>
+                                Last audit: <field name="last_audit_date" readonly="1"/> - 
+                                Found <field name="last_audit_duplicates" readonly="1"/> duplicates
+                            </p>
+                            <p>
+                                Estimated products to scan: <field name="estimated_products" readonly="1"/>
+                            </p>
+                        </div>
+                        
+                        <group string="Audit Options">
+                            <group>
+                                <field name="check_names"/>
+                                <field name="check_codes"/>
+                                <field name="check_variant_names"/>
+                            </group>
+                            <group>
+                                <field name="scope" widget="radio"/>
+                                <field name="min_duplicate_count"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Filters (Optional)">
+                            <field name="category_ids" widget="many2many_tags" 
+                                   placeholder="Leave empty to scan all categories"/>
+                        </group>
+                        
+                        <group string="Display Options">
+                            <field name="auto_open_results"/>
+                            <field name="show_recommendations"/>
+                        </group>
+                        
+                    </sheet>
+                    <footer>
+                        <button string="Quick Audit (Default Settings)" name="action_quick_audit" 
+                                type="object" class="oe_highlight" icon="fa-bolt"/>
+                        <button string="Run Audit with Options" name="action_run_audit" 
+                                type="object" class="btn-primary" icon="fa-play"/>
+                        <button string="View Previous Audits" name="action_view_previous_audits" 
+                                type="object" class="btn-secondary" icon="fa-history"/>
+                        <button string="Schedule Audit" name="action_schedule_audit" 
+                                type="object" class="btn-secondary" icon="fa-calendar"/>
+                        <button string="Settings" name="action_view_settings" 
+                                type="object" class="btn-link" icon="fa-cog"/>
+                        <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Product Duplicate Quick Fix Wizard Form View -->
+        <record id="product_duplicate_fix_wizard_form_view" model="ir.ui.view">
+            <field name="name">product.duplicate.fix.wizard.form</field>
+            <field name="model">product.duplicate.fix.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Fix Duplicate">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                Fix Duplicate: <field name="field_value" readonly="1"/>
+                            </h1>
+                        </div>
+                        
+                        <group>
+                            <group>
+                                <field name="field_type" readonly="1" widget="badge"/>
+                                <field name="audit_line_id" readonly="1" invisible="1"/>
+                                <field name="product_ids" readonly="1" invisible="1"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Fix Method">
+                            <field name="fix_method" widget="radio"/>
+                            <field name="custom_prefix" 
+                                   invisible="fix_method not in ['rename_prefix', 'rename_custom']"
+                                   required="fix_method == 'rename_prefix'"/>
+                            <field name="custom_suffix"
+                                   invisible="fix_method != 'rename_custom'"/>
+                            <field name="keep_first"
+                                   invisible="fix_method not in ['rename_suffix', 'rename_prefix', 'rename_custom']"/>
+                            <field name="dry_run"/>
+                        </group>
+                        
+                        <group string="Preview">
+                            <field name="preview_text" widget="text" nolabel="1" 
+                                   class="o_field_text" readonly="1"/>
+                        </group>
+                        
+                    </sheet>
+                    <footer>
+                        <button string="Apply Fix" name="action_apply_fix" 
+                                type="object" class="oe_highlight" icon="fa-check"
+                                invisible="dry_run"/>
+                        <button string="Preview Changes" name="action_apply_fix" 
+                                type="object" class="btn-primary" icon="fa-eye"
+                                invisible="not dry_run"/>
+                        <button string="Cancel" special="cancel" class="btn-secondary"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Actions -->
+        <record id="action_product_duplicate_audit_wizard" model="ir.actions.act_window">
+            <field name="name">Run Duplicate Audit</field>
+            <field name="res_model">product.duplicate.audit.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Scan for Duplicate Products
+                </p>
+                <p>
+                    Run an audit to find duplicate product names and internal references in your catalog.
+                </p>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

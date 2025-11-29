@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Main Menu for Product Duplicate Prevention -->
+        <menuitem id="menu_product_duplicate_prevention_root"
+                  name="Duplicate Prevention"
+                  parent="stock.menu_stock_root"
+                  sequence="100"
+                  groups="product_duplicate_prevention.group_product_duplicate_manager"/>
+        
+        <!-- Audit Menu -->
+        <menuitem id="menu_product_duplicate_audit"
+                  name="Duplicate Audit"
+                  parent="menu_product_duplicate_prevention_root"
+                  action="product_duplicate_prevention.action_product_duplicate_audit_wizard"
+                  sequence="10"/>
+        
+        <!-- Import Validation Menu -->
+        <menuitem id="menu_product_import_validation"
+                  name="Import Validation"
+                  parent="menu_product_duplicate_prevention_root"
+                  action="product_duplicate_prevention.action_product_import_validation_wizard"
+                  sequence="20"/>
+        
+        <!-- Audit Reports Menu -->
+        <menuitem id="menu_product_duplicate_audit_reports"
+                  name="Audit Reports"
+                  parent="menu_product_duplicate_prevention_root"
+                  action="product_duplicate_prevention.action_product_duplicate_audit_list"
+                  sequence="30"/>
+        
+        <!-- Configuration Menu: Removed - Settings available in Settings > Inventory > Product Duplicate Prevention -->
+        <!-- No longer needed in Odoo 18 as base.action_res_config is deprecated -->
+        
+    </data>
+</odoo>

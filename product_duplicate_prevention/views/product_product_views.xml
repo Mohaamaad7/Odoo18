@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data>
+        
+        <!-- Product Variant Form View - Add Duplicate Check Information -->
+        <record id="product_product_form_view_inherit_duplicate_check" model="ir.ui.view">
+            <field name="name">product.product.form.inherit.duplicate.check</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_normal_form_view"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add warning message for placeholder codes -->
+                <xpath expr="//sheet" position="before">
+                    <div class="alert alert-warning" role="alert" 
+                         invisible="not is_placeholder_code">
+                        <i class="fa fa-warning" title="Warning"/> 
+                        <strong>Temporary Code Detected:</strong> 
+                        This product has a system-generated placeholder code (<field name="default_code" readonly="1" class="fw-bold"/>). 
+                        Please replace it with a permanent internal reference number.
+                    </div>
+                    <div class="alert alert-info" role="alert" 
+                         invisible="is_placeholder_code or not default_code"
+                         groups="product_duplicate_prevention.group_product_duplicate_manager">
+                        <i class="fa fa-info-circle" title="Information"/> 
+                        <strong>Duplicate Prevention Active:</strong> 
+                        Internal reference (default_code) is validated for uniqueness.
+                    </div>
+                </xpath>
+                
+                <!-- Add smart button for duplicate checking -->
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="%(product_duplicate_prevention.action_product_duplicate_audit_wizard)d" 
+                            type="action" 
+                            class="oe_stat_button" 
+                            icon="fa-search"
+                            groups="product_duplicate_prevention.group_product_duplicate_manager">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_text">Check</span>
+                            <span class="o_stat_text">Duplicates</span>
+                        </div>
+                    </button>
+                </xpath>
+                
+            </field>
+        </record>
+        
+        <!-- Product Variant List View - Add visual indicators -->
+        <record id="product_product_list_view_inherit_duplicate_check" model="ir.ui.view">
+            <field name="name">product.product.list.inherit.duplicate.check</field>
+            <field name="model">product.product</field>
+            <field name="inherit_id" ref="product.product_product_tree_view"/>
+            <field name="arch" type="xml">
+                
+                <!-- Add decoration for products with placeholder codes -->
+                <list position="attributes">
+                    <attribute name="decoration-warning">is_placeholder_code == True</attribute>
+                </list>
+                
+                <!-- Add placeholder indicator field (optional - can be hidden by default) -->
+                <field name="default_code" position="after">
+                    <field name="is_placeholder_code" string="Temp Code" 
+                           optional="show"
+                           groups="product_duplicate_prevention.group_product_duplicate_manager"/>
+                </field>
+                
+            </field>
+        </record>
+        
+    </data>
+</odoo>

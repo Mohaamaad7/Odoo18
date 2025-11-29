@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Duplicate Prevention - Odoo 18</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f4f4f4;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            margin-bottom: 10px;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+        
+        .content {
+            padding: 50px 30px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.6em;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+        
+        .intro {
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 40px;
+        }
+        
+        .intro p {
+            font-size: 1.15em;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+        
+        .feature-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-left-color: #764ba2;
+        }
+        
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        
+        .feature-card p {
+            color: #555;
+            line-height: 1.9;
+            font-size: 1.05em;
+        }
+        
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 6px 18px;
+            border-radius: 25px;
+            font-size: 0.95em;
+            margin: 8px 8px 8px 0;
+            font-weight: 600;
+        }
+        
+        .badge.warning {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge.danger {
+            background: #dc3545;
+        }
+        
+        .badge.info {
+            background: #17a2b8;
+        }
+        
+        .highlight-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 5px solid #17a2b8;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+        
+        ul li {
+            margin: 12px 0;
+            line-height: 1.9;
+            font-size: 1.05em;
+        }
+        
+        ol {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+        
+        ol li {
+            margin: 12px 0;
+            line-height: 1.9;
+            font-size: 1.05em;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #c7254e;
+            font-size: 0.95em;
+        }
+        
+        .workflow-step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .workflow-step strong {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Product Duplicate Prevention</h1>
+            <p>Comprehensive Duplicate Detection & Prevention System for Odoo 18</p>
+            <p class="version-badge">Version 18.0.1.0.0 | By Dr Muhammad - Reyada</p>
+        </div>
+        
+        <div class="content">
+            <!-- Overview Section -->
+            <div class="section">
+                <h2>📋 Overview</h2>
+                <div class="intro">
+                    <p><strong>Product Duplicate Prevention</strong> is a comprehensive and professional Odoo 18 module designed to maintain data integrity in your product database by preventing duplicate entries.</p>
+                    <p>This module provides intelligent duplicate detection for both product names and internal references (SKU/default_code), with flexible validation modes that suit different business workflows.</p>
+                    <p>Whether you're managing hundreds or thousands of products, this module ensures your database stays clean, organized, and free from costly duplicate errors.</p>
+                </div>
+                
+                <div class="success-box">
+                    <strong>✅ Perfect For:</strong>
+                    <ul style="margin-top: 10px;">
+                        <li>E-commerce businesses managing large product catalogs</li>
+                        <li>Wholesale and distribution companies with extensive SKU lists</li>
+                        <li>Manufacturing companies tracking product variants</li>
+                        <li>Multi-company environments requiring strict data validation</li>
+                        <li>Organizations importing products from external sources</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Key Features Section -->
+            <div class="section">
+                <h2>✨ Key Features</h2>
+                <div class="features">
+                    <div class="feature-card">
+                        <span class="feature-icon">🚫</span>
+                        <h4>Smart Duplicate Detection</h4>
+                        <p>Intelligent duplicate checking for both product names and internal references (SKU/default_code) with advanced text normalization, case-insensitive comparison, and whitespace handling.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">⚙️</span>
+                        <h4>Flexible Validation Modes</h4>
+                        <p>Three configurable validation modes to match your workflow: <span class="badge danger">Block</span> (prevent duplicates), <span class="badge warning">Warn</span> (show warnings), or <span class="badge">Ignore</span> (no validation).</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">📤</span>
+                        <h4>Pre-Import Validation Wizard</h4>
+                        <p>Validate CSV/Excel files before importing them into Odoo. Detects duplicates within the file and against existing database records, preventing data corruption before it happens.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">�</span>
+                        <h4>Comprehensive Audit Report</h4>
+                        <p>Generate detailed audit reports to identify existing duplicates in your database. Export results to CSV for easy data cleanup and analysis.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">🏢</span>
+                        <h4>Multi-Company Support</h4>
+                        <p>Configure validation rules per company or globally across all companies. Perfect for multi-company environments with different data management policies.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">⚡</span>
+                        <h4>Optimized Performance</h4>
+                        <p>Database-level indexes ensure lightning-fast duplicate detection even with thousands of products. No performance degradation as your catalog grows.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">🔒</span>
+                        <h4>Granular Security</h4>
+                        <p>Role-based access control with dedicated security groups. Managers can configure settings while users benefit from automatic validation.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">📝</span>
+                        <h4>Clear Error Messages</h4>
+                        <p>User-friendly, actionable error messages that clearly indicate what's wrong and how to fix it. No cryptic technical jargon.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <span class="feature-icon">🔄</span>
+                        <h4>Real-Time Validation</h4>
+                        <p>Automatic validation triggered on create, write, and import operations. Catches duplicates immediately before they're saved to the database.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Validation Modes Section -->
+            <div class="section">
+                <h2>🎯 Validation Modes</h2>
+                <p>Choose the validation mode that best fits your business workflow. You can configure different modes for product names and internal references independently.</p>
+                
+                <div class="workflow-step">
+                    <h3><span class="badge danger">Block Mode (Recommended)</span></h3>
+                    <strong>🔒 Maximum Protection</strong>
+                    <ul>
+                        <li><strong>Prevents</strong> creation or update of duplicate products completely</li>
+                        <li>Displays clear, actionable error messages to users</li>
+                        <li>Ensures 100% data integrity - no duplicates can slip through</li>
+                        <li>Default mode for both product names and internal references</li>
+                        <li><strong>Best for:</strong> Production environments, e-commerce sites, strict data quality requirements</li>
+                    </ul>
+                    <div class="info-box">
+                        <strong>Example:</strong> If a user tries to create a product named "Laptop HP 15" and this name already exists, they'll receive an error: <code>"A product with this name already exists: Laptop HP 15 [SKU123]"</code>
+                    </div>
+                </div>
+                
+                <div class="workflow-step">
+                    <h3><span class="badge warning">Warn Mode</span></h3>
+                    <strong>⚠️ Balanced Approach</strong>
+                    <ul>
+                        <li>Shows warning messages but <strong>allows</strong> the operation to continue</li>
+                        <li>Users are notified of potential duplicates but can proceed if intentional</li>
+                        <li>Useful during data migration or initial setup phases</li>
+                        <li>Provides flexibility while maintaining awareness</li>
+                        <li><strong>Best for:</strong> Migration periods, testing environments, transitional phases</li>
+                    </ul>
+                    <div class="highlight-box">
+                        <strong>Example:</strong> When creating a similar product, users see: <code>"Warning: A similar product name may already exist"</code> but can still save the record.
+                    </div>
+                </div>
+                
+                <div class="workflow-step">
+                    <h3><span class="badge">Ignore Mode</span></h3>
+                    <strong>🔓 No Validation</strong>
+                    <ul>
+                        <li>Completely disables duplicate checking for the selected field</li>
+                        <li>No validation messages or prevention</li>
+                        <li>Should be used with caution in special circumstances only</li>
+                        <li><strong>Best for:</strong> Specific cases where duplicates are intentional (e.g., product variants with same name but different attributes)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Import Validation Section -->
+            <div class="section">
+                <h2>📥 Pre-Import Validation Wizard</h2>
+                <p>One of the most powerful features of this module is the Pre-Import Validation Wizard, which validates your data <strong>before</strong> it enters your database.</p>
+                
+                <h3>How It Works</h3>
+                <div class="workflow-step">
+                    <strong>Step 1: Upload Your File</strong>
+                    <p>Upload your CSV or Excel file containing product data (name, internal reference, etc.)</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 2: Automatic Validation</strong>
+                    <p>The wizard performs comprehensive duplicate detection:</p>
+                    <ul>
+                        <li><strong>Internal Duplicates:</strong> Finds duplicate entries within your uploaded file itself</li>
+                        <li><strong>Database Duplicates:</strong> Compares each row against existing products in your database</li>
+                        <li><strong>Cross-Field Validation:</strong> Checks both product names and internal references</li>
+                    </ul>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 3: Review Results</strong>
+                    <p>Get a detailed validation report showing:</p>
+                    <ul>
+                        <li>✅ Valid rows ready for import</li>
+                        <li>❌ Invalid rows with duplicate issues</li>
+                        <li>Specific error messages for each problematic row</li>
+                        <li>Reference to existing products causing conflicts</li>
+                    </ul>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 4: Export & Fix</strong>
+                    <p>Export problematic rows to CSV, fix the issues, and re-validate</p>
+                </div>
+                
+                <div class="success-box">
+                    <strong>🎯 Benefits:</strong>
+                    <ul>
+                        <li>Prevent data corruption before it happens</li>
+                        <li>Save time by identifying issues early</li>
+                        <li>Maintain database integrity during mass imports</li>
+                        <li>Clear documentation of validation results</li>
+                        <li>Easy integration with standard Odoo import process</li>
+                    </ul>
+                </div>
+                
+                <h3>Access the Wizard</h3>
+                <p>Navigate to: <code>Inventory → Products → Pre-Import Validation</code></p>
+            </div>
+            
+            <!-- Configuration Section -->
+            <div class="section">
+                <h2>⚙️ Configuration</h2>
+                
+                <h3>Accessing Settings</h3>
+                <div class="info-box">
+                    <strong>📍 Location:</strong> <code>Settings → Inventory → Product Duplicate Prevention</code>
+                    <p style="margin-top: 10px;"><strong>Required Permission:</strong> System Administrator or Inventory Manager</p>
+                </div>
+                
+                <h3>Configuration Options</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Setting</th>
+                            <th>Description</th>
+                            <th>Options</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Product Name Validation Mode</strong></td>
+                            <td>Controls how duplicate product names are handled</td>
+                            <td>Block / Warn / Ignore</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Internal Reference Validation Mode</strong></td>
+                            <td>Controls how duplicate internal references (SKU) are handled</td>
+                            <td>Block / Warn / Ignore</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Validation Scope</strong></td>
+                            <td>Apply validation rules per company or globally</td>
+                            <td>Company / Global</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Validation Scope Explained</h3>
+                
+                <div class="workflow-step">
+                    <strong>🏢 Company Scope</strong>
+                    <p>Validation applies only within each company. Product name "Laptop HP" can exist in Company A and Company B separately.</p>
+                    <ul>
+                        <li>Best for multi-company setups with independent product catalogs</li>
+                        <li>Each company maintains its own product namespace</li>
+                        <li>Prevents conflicts within company boundaries only</li>
+                    </ul>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>🌐 Global Scope</strong>
+                    <p>Validation applies across all companies. Product name "Laptop HP" can exist only once in the entire database.</p>
+                    <ul>
+                        <li>Best for shared product catalogs across companies</li>
+                        <li>Ensures uniqueness across the entire system</li>
+                        <li>Ideal for master data management scenarios</li>
+                    </ul>
+                </div>
+                
+                <h3>Quick Setup Guide</h3>
+                <ol>
+                    <li>Navigate to <code>Settings → Inventory</code></li>
+                    <li>Scroll to the <strong>"Product Duplicate Prevention"</strong> section</li>
+                    <li>Select your preferred validation modes</li>
+                    <li>Choose validation scope (Company or Global)</li>
+                    <li>Click <strong>"Save"</strong></li>
+                    <li>Validation is immediately active!</li>
+                </ol>
+            </div>
+            
+            <!-- Audit Tools Section -->
+            <div class="section">
+                <h2>🔍 Duplicate Audit Report</h2>
+                <p>Already have products in your database? The Duplicate Audit Report helps you identify and clean up existing duplicates.</p>
+                
+                <h3>What It Does</h3>
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>📊 Comprehensive Scanning</h4>
+                        <p>Scans your entire product database (or specific company) to identify all duplicate products based on name and/or internal reference.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📋 Detailed Reports</h4>
+                        <p>Generates detailed audit records showing:
+                            <ul>
+                                <li>Duplicate type (Name or Reference)</li>
+                                <li>The duplicate value</li>
+                                <li>All affected products with IDs</li>
+                                <li>Product names and SKUs</li>
+                                <li>Creation and modification dates</li>
+                            </ul>
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📤 Export Capability</h4>
+                        <p>Export audit results to CSV for offline analysis, documentation, or sharing with your team for data cleanup coordination.</p>
+                    </div>
+                </div>
+                
+                <h3>How to Use</h3>
+                <ol>
+                    <li>Navigate to: <code>Inventory → Products → Duplicate Audit</code></li>
+                    <li>Click <strong>"Generate Audit Report"</strong></li>
+                    <li>The system scans your database and creates audit records</li>
+                    <li>Review the list of duplicates in the tree view</li>
+                    <li>Click on any record to see detailed information</li>
+                    <li>Export results to CSV if needed</li>
+                    <li>Use the information to clean up your database</li>
+                </ol>
+                
+                <div class="highlight-box">
+                    <strong>💡 Pro Tip:</strong> Run the audit report periodically (monthly or quarterly) to ensure your database stays clean, especially if you use "Warn" mode which allows duplicates to be created.
+                </div>
+                
+                <h3>Audit Record Information</h3>
+                <p>Each audit record contains:</p>
+                <ul>
+                    <li><strong>Audit Date:</strong> When the audit was performed</li>
+                    <li><strong>Duplicate Type:</strong> Name or Internal Reference</li>
+                    <li><strong>Duplicate Value:</strong> The actual duplicate text</li>
+                    <li><strong>Affected Products:</strong> List of all products with this duplicate</li>
+                    <li><strong>Product Details:</strong> Name, SKU, creation date for each affected product</li>
+                    <li><strong>Company:</strong> Which company the products belong to (if multi-company)</li>
+                </ul>
+            </div>
+            
+            <!-- Technical Details -->
+            <div class="section">
+                <h2>🔧 Technical Specifications</h2>
+                
+                <h3>Module Information</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Attribute</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Version</strong></td>
+                            <td>18.0.1.0.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Compatibility</strong></td>
+                            <td>Odoo 18.0 Community & Enterprise</td>
+                        </tr>
+                        <tr>
+                            <td><strong>License</strong></td>
+                            <td>LGPL-3</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Category</strong></td>
+                            <td>Inventory/Inventory</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dependencies</strong></td>
+                            <td>product, stock, base_setup</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Auto-install</strong></td>
+                            <td>No (manual installation)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Performance Features</h3>
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>⚡ Database Indexes</h4>
+                        <p>Custom database indexes on normalized name and internal reference fields ensure fast lookup times, even with large product catalogs (10,000+ products).</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🎯 Optimized Queries</h4>
+                        <p>Efficient SQL queries that minimize database load. Duplicate checks execute in milliseconds, not seconds.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📦 Batch Processing</h4>
+                        <p>Import validation wizard uses batch processing for large files, ensuring responsive performance even with thousands of rows.</p>
+                    </div>
+                </div>
+                
+                <h3>Text Normalization Logic</h3>
+                <p>The module uses intelligent text normalization to catch duplicates that humans would recognize but computers might miss:</p>
+                <ul>
+                    <li><strong>Case-insensitive:</strong> "Laptop HP" = "laptop hp" = "LAPTOP HP"</li>
+                    <li><strong>Whitespace normalization:</strong> "Laptop  HP" = "Laptop HP" (extra spaces removed)</li>
+                    <li><strong>Trim whitespace:</strong> " Laptop HP " = "Laptop HP" (leading/trailing spaces removed)</li>
+                    <li><strong>Empty value handling:</strong> Empty strings and NULL values are handled correctly</li>
+                </ul>
+                
+                <h3>Security Features</h3>
+                <ul>
+                    <li><strong>Security Groups:</strong> Dedicated "Product Duplicate Manager" group</li>
+                    <li><strong>Access Rights:</strong> Granular CRUD permissions on all models</li>
+                    <li><strong>Record Rules:</strong> Multi-company record rules for data isolation</li>
+                    <li><strong>Menu Restrictions:</strong> Configuration menus visible only to authorized users</li>
+                </ul>
+            </div>
+            
+            <!-- Installation -->
+            <div class="section">
+                <h2>📦 Installation</h2>
+                
+                <h3>Step-by-Step Installation Guide</h3>
+                
+                <div class="workflow-step">
+                    <strong>Step 1: Download the Module</strong>
+                    <p>Download the <code>product_duplicate_prevention</code> folder to your local machine.</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 2: Copy to Addons Path</strong>
+                    <p>Copy the entire folder to your Odoo addons directory. Common locations:</p>
+                    <ul>
+                        <li><strong>Linux:</strong> <code>/opt/odoo/addons/</code> or <code>/usr/lib/python3/dist-packages/odoo/addons/</code></li>
+                        <li><strong>Windows:</strong> <code>C:\Program Files\Odoo 18.0\server\odoo\addons\</code></li>
+                        <li><strong>Custom:</strong> Your custom addons path specified in <code>odoo.conf</code></li>
+                    </ul>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 3: Set Permissions (Linux only)</strong>
+                    <pre><code>sudo chown -R odoo:odoo /path/to/addons/product_duplicate_prevention
+sudo chmod -R 755 /path/to/addons/product_duplicate_prevention</code></pre>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 4: Restart Odoo Service</strong>
+                    <p><strong>Linux:</strong></p>
+                    <pre><code>sudo systemctl restart odoo</code></pre>
+                    <p><strong>Windows:</strong></p>
+                    <p>Restart the Odoo service from Services panel or command line.</p>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 5: Update Apps List</strong>
+                    <ol>
+                        <li>Login to Odoo as Administrator</li>
+                        <li>Enable Developer Mode: Settings → Activate the developer mode</li>
+                        <li>Go to: Apps</li>
+                        <li>Click: Update Apps List</li>
+                        <li>Click: Update in the confirmation dialog</li>
+                    </ol>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 6: Install the Module</strong>
+                    <ol>
+                        <li>In the Apps menu, remove the "Apps" filter</li>
+                        <li>Search for: <code>Product Duplicate Prevention</code></li>
+                        <li>Click: Install</li>
+                        <li>Wait for installation to complete</li>
+                    </ol>
+                </div>
+                
+                <div class="workflow-step">
+                    <strong>Step 7: Configure Settings</strong>
+                    <p>Navigate to: <code>Settings → Inventory → Product Duplicate Prevention</code> and configure your preferred validation modes.</p>
+                </div>
+                
+                <div class="success-box">
+                    <strong>✅ Installation Complete!</strong>
+                    <p>The module is now active and will automatically validate product data according to your configuration.</p>
+                </div>
+            </div>
+            
+            <!-- Use Cases -->
+            <div class="section">
+                <h2>🎯 Real-World Use Cases</h2>
+                
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>🛒 E-Commerce Store</h4>
+                        <p><strong>Challenge:</strong> Managing 5,000+ products with multiple team members adding new items daily.</p>
+                        <p><strong>Solution:</strong> Block mode prevents duplicate product names and SKUs, ensuring clean catalog for online store.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📦 Wholesale Distribution</h4>
+                        <p><strong>Challenge:</strong> Importing product lists from multiple suppliers with potential duplicates.</p>
+                        <p><strong>Solution:</strong> Pre-Import Validation Wizard catches duplicates before they pollute the database.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🏭 Manufacturing</h4>
+                        <p><strong>Challenge:</strong> Product variants with similar names but different specifications.</p>
+                        <p><strong>Solution:</strong> Warn mode allows intentional similar names while alerting users to potential issues.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🏢 Multi-Company Group</h4>
+                        <p><strong>Challenge:</strong> Three companies sharing some products but maintaining separate catalogs.</p>
+                        <p><strong>Solution:</strong> Company scope validation prevents duplicates within each company while allowing shared names across companies.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🔄 Data Migration</h4>
+                        <p><strong>Challenge:</strong> Migrating from legacy system with existing duplicate data.</p>
+                        <p><strong>Solution:</strong> Audit report identifies existing duplicates; warn mode during migration; block mode after cleanup.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📊 Master Data Management</h4>
+                        <p><strong>Challenge:</strong> Maintaining single source of truth for product data across organization.</p>
+                        <p><strong>Solution:</strong> Global scope with block mode ensures absolute uniqueness across entire database.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Benefits -->
+            <div class="section">
+                <h2>🌟 Business Benefits</h2>
+                
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>� Cost Savings</h4>
+                        <p>Prevent inventory errors, reduce returns, avoid overselling out-of-stock items listed under duplicate names.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>⏰ Time Efficiency</h4>
+                        <p>Eliminate hours spent manually searching for and merging duplicate products.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📈 Data Quality</h4>
+                        <p>Maintain clean, accurate product data for better reporting and decision-making.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>👥 User Experience</h4>
+                        <p>Clear error messages help users fix issues immediately, reducing frustration and support tickets.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🔒 Compliance</h4>
+                        <p>Meet data quality requirements for audits and regulatory compliance.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🚀 Scalability</h4>
+                        <p>Grow your product catalog with confidence - validation performance doesn't degrade as data grows.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FAQs -->
+            <div class="section">
+                <h2>❓ Frequently Asked Questions</h2>
+                
+                <h3>Q: Will this module slow down my Odoo instance?</h3>
+                <p><strong>A:</strong> No. The module uses optimized database indexes and efficient queries. Validation checks execute in milliseconds, with no noticeable impact on performance.</p>
+                
+                <h3>Q: Can I have different validation rules for different companies?</h3>
+                <p><strong>A:</strong> Yes! The module supports per-company configuration. Each company can have its own validation modes and scope settings.</p>
+                
+                <h3>Q: What happens to existing duplicates when I install the module?</h3>
+                <p><strong>A:</strong> Existing duplicates remain in your database. Use the Duplicate Audit Report to identify and manually clean them up. The module prevents NEW duplicates from being created.</p>
+                
+                <h3>Q: Can I temporarily disable validation?</h3>
+                <p><strong>A:</strong> Yes. Simply set validation mode to "Ignore" in the settings. You can re-enable it anytime.</p>
+                
+                <h3>Q: Does it work with product variants?</h3>
+                <p><strong>A:</strong> Yes. The module validates both product templates and product variants (product.product records).</p>
+                
+                <h3>Q: Can I export the audit report?</h3>
+                <p><strong>A:</strong> Yes. Audit records can be exported to CSV like any other Odoo list view.</p>
+                
+                <h3>Q: Is it compatible with other product-related modules?</h3>
+                <p><strong>A:</strong> Yes. The module uses standard Odoo ORM methods and doesn't conflict with other modules.</p>
+            </div>
+            
+            <!-- Support -->
+            <div class="section">
+                <h2>💬 Support & Contact</h2>
+                
+                <div class="info-box">
+                    <h3>Get Support</h3>
+                    <p>Need help with installation, configuration, or have questions about the module?</p>
+                    <ul>
+                        <li><strong>Developer:</strong> Dr Muhammad - Reyada</li>
+                        <li><strong>Website:</strong> <a href="https://www.areyada.com" target="_blank">https://www.areyada.com</a></li>
+                        <li><strong>Email:</strong> Contact through website</li>
+                    </ul>
+                </div>
+                
+                <h3>What We Offer</h3>
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>🛠️ Custom Development</h4>
+                        <p>Need custom features or modifications? We can tailor the module to your specific requirements.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🎓 Training</h4>
+                        <p>Training sessions available for your team to maximize the module's benefits.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>🔧 Implementation Support</h4>
+                        <p>Full implementation support including configuration, testing, and data migration assistance.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Changelog -->
+            <div class="section">
+                <h2>📝 Version History</h2>
+                
+                <h3>Version 18.0.1.0.0 (Current)</h3>
+                <ul>
+                    <li>✅ Initial release for Odoo 18.0</li>
+                    <li>✅ Smart duplicate detection for product names and internal references</li>
+                    <li>✅ Three validation modes: Block, Warn, Ignore</li>
+                    <li>✅ Pre-Import Validation Wizard</li>
+                    <li>✅ Comprehensive Duplicate Audit Report</li>
+                    <li>✅ Multi-company support with company/global scope options</li>
+                    <li>✅ Performance-optimized with database indexes</li>
+                    <li>✅ Full security implementation with dedicated groups</li>
+                    <li>✅ Clear, actionable error messages</li>
+                    <li>✅ Export capabilities for audit results</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <h2 style="color: white; margin-bottom: 20px;">Product Duplicate Prevention</h2>
+            <p style="font-size: 1.1em; margin-bottom: 15px;">Maintain Data Integrity • Prevent Duplicates • Save Time</p>
+            <p>Developed with ❤️ by <a href="https://www.areyada.com" target="_blank">Dr Muhammad - Reyada</a></p>
+            <p style="margin-top: 15px; opacity: 0.8;">© 2025 | Licensed under LGPL-3</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">
+                <strong>Version:</strong> 18.0.1.0.0 | 
+                <strong>Category:</strong> Inventory/Inventory | 
+                <strong>Odoo:</strong> 18.0
+            </p>
+        </div>
+    </div>
+</body>
+</html>

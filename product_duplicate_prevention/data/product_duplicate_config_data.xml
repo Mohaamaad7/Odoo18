@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: Dr Muhammad - Reyada -->
+<!-- https://www.areyada.com -->
+<odoo>
+    <data noupdate="1">
+        
+        <!-- 
+            Default Configuration Parameters
+            
+            These parameters control the behavior of the duplicate prevention system.
+            They can be modified through Settings > Inventory > Product Duplicate Prevention
+            
+            noupdate="1" means these values are only set on initial install,
+            not on module updates (preserving user customizations)
+        -->
+        
+        <!-- Enable/Disable the entire duplicate prevention feature -->
+        <record id="config_param_enabled" model="ir.config_parameter">
+            <field name="key">product_duplicate_prevention.enabled</field>
+            <field name="value">True</field>
+        </record>
+
+        <!-- 
+            Product Name Duplicate Mode
+            Values: block, warn, ignore
+            Default: block (prevent duplicate names)
+        -->
+        <record id="config_param_name_mode" model="ir.config_parameter">
+            <field name="key">product_duplicate_prevention.name_duplicate_mode</field>
+            <field name="value">block</field>
+        </record>
+
+        <!-- 
+            Internal Reference (default_code) Duplicate Mode
+            Values: block, warn, ignore
+            Default: block (prevent duplicate codes)
+        -->
+        <record id="config_param_code_mode" model="ir.config_parameter">
+            <field name="key">product_duplicate_prevention.code_duplicate_mode</field>
+            <field name="value">block</field>
+        </record>
+
+        <!-- 
+            Duplicate Check Scope
+            Values: global (across all companies), company (per company)
+            Default: global
+        -->
+        <record id="config_param_scope" model="ir.config_parameter">
+            <field name="key">product_duplicate_prevention.duplicate_scope</field>
+            <field name="value">global</field>
+        </record>
+
+        <!-- 
+            Check Variant Names
+            Values: True, False
+            Default: False (variant name checking disabled by default)
+            
+            When enabled, product variant display_names are also checked for duplicates
+        -->
+        <record id="config_param_check_variants" model="ir.config_parameter">
+            <field name="key">product_duplicate_prevention.check_variant_names</field>
+            <field name="value">False</field>
+        </record>
+        
+        <!-- 
+            Scheduled Action for Periodic Duplicate Audits (Optional)
+            Created as inactive - must be manually activated by admin
+            
+            NOTE: To create scheduled audits, use the "Schedule Audit" button
+            in the Duplicate Audit wizard instead of activating this cron.
+            This record is commented out to avoid installation issues.
+        -->
+        <!--
+        <record id="ir_cron_duplicate_audit_weekly" model="ir.cron">
+            <field name="name">Product Duplicate Prevention: Weekly Audit</field>
+            <field name="model_id" ref="model_product_template"/>
+            <field name="state">code</field>
+            <field name="code">
+# Weekly Duplicate Audit
+# Automatically scans for duplicate products and logs results
+
+wizard = env['product.duplicate.audit.wizard'].create({
+    'name': 'Weekly Automated Audit - %s' % fields.Date.today(),
+    'check_names': True,
+    'check_codes': True,
+    'check_variant_names': False,
+    'scope': 'current',
+    'auto_open_results': False,
+})
+wizard.action_run_audit()
+            </field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">weeks</field>
+            <field name="active" eval="False"/>
+            <field name="priority">20</field>
+        </record>
+        -->
+
+    </data>
+</odoo>
